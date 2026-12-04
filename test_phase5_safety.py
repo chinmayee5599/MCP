@@ -36,7 +36,7 @@ def test_scenario_a_user_approves():
     agent = TenantShieldAgent()
 
     # Step 1: Run audit to stage action
-    res = agent.run("Landlord in Los Angeles kept $800 25 days after move out.")
+    res = agent.run("I lived in Bengaluru, Karnataka. I paid ₹80,000 security deposit, returned ₹55,000, deducted ₹25,000 (Painting — ₹10,000, Cleaning — ₹5,000).")
     assert res.status == AgentStatus.AWAITING_APPROVAL
     proposal = res.proposed_action
     assert proposal is not None
@@ -50,14 +50,14 @@ def test_scenario_a_user_approves():
     assert len(proposal.consequences_if_approved) > 0, "Missing 'consequences_if_approved' disclosure"
     assert len(proposal.what_will_not_happen) > 0, "Missing 'what_will_not_happen' disclosure"
     assert "will NOT automatically" in proposal.what_will_not_happen
-    assert "dispute_amount" in proposal.data_involved
+    assert "requested_refund_inr" in proposal.data_involved
     print("  [✓] All 5 mandatory transparency disclosures verified.")
 
     # Step 3: User Approves with optional field overrides
     overrides = {
-        "tenant_name": "Alice Johnson",
-        "landlord_name": "Pacific View Management",
-        "rental_address": "123 Ocean Blvd, Santa Monica, CA",
+        "tenant_name": "Ananya Sharma",
+        "landlord_name": "Rajesh Nair",
+        "property_address": "Flat 302, Indiranagar, Bengaluru, Karnataka 560038",
         "demand_deadline_days": 14,
     }
     exec_res = agent.execute_action(
@@ -71,8 +71,8 @@ def test_scenario_a_user_approves():
     assert exec_res["status"] in ("SUCCESS", "AUTHORIZED_AND_COMPILED")
     assert exec_res["approved"] is True
     doc = exec_res["document"]
-    assert "Alice Johnson" in doc["tenant"]
-    assert "Pacific View Management" in doc["recipient"]
+    assert "Ananya Sharma" in doc["tenant"]
+    assert "Rajesh Nair" in doc["recipient"]
     assert doc["payment_deadline_days"] == 14
     print("  [✓] User approval processed: Tool executed and formal demand letter compiled with overrides.")
 
@@ -81,7 +81,7 @@ def test_scenario_b_user_rejects():
     print("\n--- Scenario B: User Rejects (Safe Rejection, Zero Tool Side-Effects) ---")
     agent = TenantShieldAgent()
 
-    res = agent.run("Landlord in California kept $600.")
+    res = agent.run("In Mumbai, Maharashtra I paid ₹1,00,000 deposit and landlord deducted ₹15,000 for painting.")
     proposal = res.proposed_action
     assert proposal is not None
 
@@ -102,7 +102,7 @@ def test_scenario_c_user_cancels():
     print("\n--- Scenario C: User Cancels (Action Proposal Voided) ---")
     agent = TenantShieldAgent()
 
-    res = agent.run("Landlord in California kept $500.")
+    res = agent.run("In Pune, Maharashtra I paid ₹60,000 security deposit and landlord withheld ₹10,000 for cleaning.")
     proposal = res.proposed_action
     assert proposal is not None
 
@@ -169,7 +169,7 @@ def test_scenario_e_user_clicks_approve_twice():
     print("\n--- Scenario E: Double-Click / Duplicate Execution Protection ---")
     agent = TenantShieldAgent()
 
-    res = agent.run("Landlord in California kept $700 24 days after move out.")
+    res = agent.run("In Chennai, Tamil Nadu I paid ₹50,000 security deposit and landlord deducted ₹12,000 for painting.")
     proposal = res.proposed_action
     assert proposal is not None
 

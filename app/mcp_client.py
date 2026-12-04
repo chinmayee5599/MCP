@@ -218,7 +218,12 @@ class MCPRegistry:
 
     @staticmethod
     def get_client_for_tool(tool_name: str) -> MCPClientSession:
-        if tool_name in ("get_statutory_deadlines", "evaluate_wear_and_tear"):
+        if tool_name in (
+            "extract_case_details",
+            "check_india_tenancy_deadlines",
+            "evaluate_wear_and_tear",
+            "assess_evidence",
+        ):
             return tenancy_mcp_client
         elif tool_name == "stage_formal_demand_letter":
             return notice_mcp_client

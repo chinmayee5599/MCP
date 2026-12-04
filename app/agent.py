@@ -1,25 +1,56 @@
-"""TenantShield AI Agent Core — Phase 4
+"""TenantShield AI Agent Core — India-First Orchestrator
 
-Full Multi-Tool MCP Orchestration with Strict Human-in-the-Loop Governance:
-1. READ: Queries 'get_statutory_deadlines' (Statutory timeline & forfeiture rules)
-2. READ/ANALYZE: Queries 'evaluate_wear_and_tear' (Useful life benchmarks & depreciation)
-3. SYNTHESIS: Compares results, calculates recoverable sums, and formulates proposed action
-4. GATING: Halts execution at AWAITING_APPROVAL
-5. ACTION/WRITE: Upon explicit human approval, executes 'stage_formal_demand_letter' on formal_notice_mcp
+Multi-Tool MCP Orchestration with Strict Human-in-the-Loop Governance:
+1. EXTRACT: Calls 'extract_case_details' on tenancy_law_mcp
+2. LEGAL/DEADLINE CHECK: Calls 'check_india_tenancy_deadlines' on tenancy_law_mcp
+3. DEDUCTION ANALYSIS: Calls 'evaluate_wear_and_tear' per item on tenancy_law_mcp
+4. EVIDENCE REVIEW: Calls 'assess_evidence' on tenancy_law_mcp
+5. GATING: Halts execution at AWAITING_APPROVAL with 5 transparency disclosures
+6. ACTION/WRITE: Upon explicit human approval, executes 'stage_formal_demand_letter' on formal_notice_mcp
 """
 
-import re
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set
 from pydantic import BaseModel, Field
 
-from app.mcp_client import tenancy_mcp_client, notice_mcp_client, MCPRegistry
-from app.action_manager import action_manager, ActionLifecycleState, ProposedActionDetails
+from app.mcp_client import tenancy_mcp_client, notice_mcp_client
+from app.action_manager import action_manager
+
+
+def format_inr(amount: Optional[float]) -> str:
+    """Formats numeric values in Indian Rupee grouping (e.g. ₹80,000, ₹1,20,000)."""
+    if amount is None:
+        return "Not specified"
+    neg = amount < 0
+    val = abs(float(amount))
+    has_paise = abs(val - round(val)) >= 0.005
+    if has_paise:
+        int_part, dec_part = f"{val:.2f}".split(".")
+    else:
+        int_part = str(int(round(val)))
+        dec_part = ""
+
+    if len(int_part) <= 3:
+        grouped = int_part
+    else:
+        last3 = int_part[-3:]
+        rest = int_part[:-3]
+        pairs = []
+        while len(rest) > 2:
+            pairs.append(rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            pairs.append(rest)
+        grouped = ",".join(reversed(pairs)) + "," + last3
+
+    prefix = "-₹" if neg else "₹"
+    return f"{prefix}{grouped}.{dec_part}" if dec_part else f"{prefix}{grouped}"
 
 
 class AgentStatus(str, Enum):
     IDLE = "IDLE"
     ANALYZING = "ANALYZING"
+    NEEDS_CLARIFICATION = "NEEDS_CLARIFICATION"
     AWAITING_APPROVAL = "AWAITING_APPROVAL"
     AUTHORIZED = "AUTHORIZED"
     REJECTED = "REJECTED"
@@ -32,12 +63,12 @@ class ProposedAction(BaseModel):
     action_type: str = Field(..., description="Action identifier: STAGE_LEGAL_DEMAND_LETTER")
     risk_level: str = Field(default="HIGH", description="Risk level: HIGH")
     target: str = Field(..., description="Entity affected by the action")
-    dispute_amount: float = Field(default=0.0, description="Amount to be reclaimed")
-    statutory_penalties: float = Field(default=0.0, description="Eligible statutory bad-faith penalties")
-    statutory_citation: str = Field(..., description="Governing legal citation")
-    violations: List[str] = Field(default_factory=list, description="Itemized legal violations")
+    requested_refund_inr: float = Field(default=0.0, description="Requested refund amount in INR")
+    amount_withheld_inr: float = Field(default=0.0, description="Total amount withheld in INR")
+    legal_basis: str = Field(..., description="Applicable contractual/legal basis summary")
+    disputed_deductions: List[str] = Field(default_factory=list, description="Disputed deduction statements")
     description: str = Field(..., description="Action summary")
-    
+
     # 5 Mandatory Transparency Disclosures
     what: str = Field(default="", description="What the AI proposes to do")
     why: str = Field(default="", description="Why the AI proposes this action")
@@ -48,7 +79,15 @@ class ProposedAction(BaseModel):
     requires_approval: bool = True
     approved: bool = False
     editable_fields: List[str] = Field(default_factory=lambda: [
-        "tenant_name", "landlord_name", "rental_address", "move_out_date", "demand_deadline_days"
+        "tenant_name",
+        "tenant_address",
+        "landlord_name",
+        "landlord_address",
+        "property_address",
+        "lease_dates",
+        "move_out_date",
+        "payment_details",
+        "demand_deadline_days",
     ])
     staged_document: Optional[Dict[str, Any]] = None
 
@@ -56,329 +95,320 @@ class ProposedAction(BaseModel):
 class AgentResponse(BaseModel):
     user_goal: str
     status: AgentStatus
+    clarification_prompt: Optional[str] = None
     decision_summaries: List[str] = Field(default_factory=list)
     tools_invoked: List[Dict[str, Any]] = Field(default_factory=list)
-    findings: Dict[str, Any] = Field(default_factory=dict)
+    extracted_case: Dict[str, Any] = Field(default_factory=dict)
+    deadline_check: Dict[str, Any] = Field(default_factory=dict)
     itemized_audits: List[Dict[str, Any]] = Field(default_factory=list)
+    evidence_assessment: Dict[str, Any] = Field(default_factory=dict)
+    findings: Dict[str, Any] = Field(default_factory=dict)
     proposed_action: Optional[ProposedAction] = None
     error: Optional[str] = None
 
 
 class TenantShieldAgent:
-    """Intelligent agent orchestrator executing genuine multi-tool MCP workflows."""
+    """India-first intelligent agent orchestrating genuine MCP tools with safety safeguards."""
 
-    MAX_TOOL_CALLS = 5
+    MAX_TOOL_CALLS = 12
 
     def __init__(self, tenancy_client=None, notice_client=None, mcp_client=None):
         self.tenancy_client = tenancy_client or mcp_client or tenancy_mcp_client
         self.notice_client = notice_client or notice_mcp_client
         self._last_staged_action: Optional[ProposedAction] = None
 
-    def _extract_jurisdiction(self, text: str) -> Optional[str]:
-        lowered = text.lower()
-        jurisdiction_keywords = [
-            ("los angeles", "California"),
-            ("san francisco", "California"),
-            ("san diego", "California"),
-            ("california", "California"),
-            ("ca", "California"),
-            ("new york city", "New York"),
-            ("new york", "New York"),
-            ("nyc", "New York"),
-            ("ny", "New York"),
-        ]
-        for kw, canonical in jurisdiction_keywords:
-            if re.search(r"\b" + re.escape(kw) + r"\b", lowered):
-                return canonical
-        return None
+    def _safe_call(self, tool_name: str, arguments: Dict[str, Any], tools_invoked: List[Dict[str, Any]], visited_calls: Set[str]) -> Optional[Dict[str, Any]]:
+        """Invokes a READ/ANALYZE MCP tool with loop prevention and call-limit safeguards."""
+        if len(tools_invoked) >= self.MAX_TOOL_CALLS:
+            return {"isError": True, "error": "Maximum agent tool call limit reached."}
 
-    def _extract_tenancy_years(self, text: str) -> float:
-        year_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:years?|yrs?)", text.lower())
-        if year_match:
-            try:
-                return float(year_match.group(1))
-            except ValueError:
-                pass
-        month_match = re.search(r"(\d+(?:\.\d+)?)\s*(?:months?|mos?)", text.lower())
-        if month_match:
-            try:
-                return round(float(month_match.group(1)) / 12.0, 2)
-            except ValueError:
-                pass
-        return 1.0  # Default to 1.0 year if unspecified
+        sig = f"{tool_name}:{repr(sorted(arguments.items()))}"
+        if sig in visited_calls:
+            return None
+        visited_calls.add(sig)
 
-    def _extract_days_elapsed(self, text: str) -> Optional[int]:
-        match = re.search(r"(\d+)\s*(?:calendar\s*)?days", text.lower())
-        if match:
-            try:
-                return int(match.group(1))
-            except ValueError:
-                pass
-        return None
-
-    def _extract_line_items(self, text: str) -> List[Dict[str, Any]]:
-        """Parses itemized deductions and amounts from free-form text."""
-        items = []
-        # Pattern e.g. "$600 for wall painting", "$450 for carpet cleaning"
-        patterns = [
-            r"\$\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)\s+(?:for\s+)?([a-zA-Z\s]+?)(?:,|\.|\band\b|$)",
-            r"([a-zA-Z\s]+?):\s*\$\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)",
-        ]
-
-        for p in patterns:
-            matches = re.findall(p, text, re.IGNORECASE)
-            for m in matches:
-                if len(m) == 2:
-                    if m[0].replace(",", "").replace(".", "").isdigit():
-                        amt_str, desc = m[0], m[1].strip()
-                    else:
-                        desc, amt_str = m[0].strip(), m[1]
-                    try:
-                        amt = float(amt_str.replace(",", ""))
-                        if amt > 0 and len(desc) > 2 and not any(i["category"] == desc for i in items):
-                            items.append({"category": desc, "amount": amt})
-                    except ValueError:
-                        continue
-
-        # Fallback if no structured breakdown found but amounts exist
-        if not items:
-            amounts = re.findall(r"\$\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", text)
-            if amounts:
-                try:
-                    total_amt = float(amounts[0].replace(",", ""))
-                    items.append({"category": "general deductions", "amount": total_amt})
-                except ValueError:
-                    pass
-
-        return items
+        try:
+            res = self.tenancy_client.call_tool(tool_name, arguments)
+            tools_invoked.append({
+                "tool": tool_name,
+                "server": "tenancy_law_mcp",
+                "arguments": arguments,
+                "isError": res.get("isError", False),
+            })
+            return res
+        except Exception as e:
+            tools_invoked.append({
+                "tool": tool_name,
+                "server": "tenancy_law_mcp",
+                "arguments": arguments,
+                "isError": True,
+            })
+            return {"isError": True, "error": f"MCP transport error: {str(e)}"}
 
     def run(self, user_goal: str, context: Optional[Dict[str, Any]] = None) -> AgentResponse:
-        """Executes the complete multi-tool MCP audit workflow."""
+        """Executes the complete India-first multi-tool MCP audit workflow."""
         context = context or {}
         decision_summaries: List[str] = []
         tools_invoked: List[Dict[str, Any]] = []
         itemized_audits: List[Dict[str, Any]] = []
         visited_calls: Set[str] = set()
 
-        # Step 1: Input Validation
+        # 1. Input Validation
         if not user_goal or not user_goal.strip():
             return AgentResponse(
                 user_goal=user_goal or "",
                 status=AgentStatus.ERROR,
-                decision_summaries=["Received empty user goal. Cannot formulate action plan."],
-                error="Invalid Request: User goal cannot be empty.",
-            )
-
-        # Step 2: Extraction
-        jurisdiction = context.get("jurisdiction") or self._extract_jurisdiction(user_goal)
-        days_elapsed = context.get("days_elapsed") or self._extract_days_elapsed(user_goal)
-        tenancy_years = context.get("tenancy_years") or self._extract_tenancy_years(user_goal)
-        line_items = context.get("line_items") or self._extract_line_items(user_goal)
-
-        if not jurisdiction:
-            decision_summaries.append(
-                "I analyzed your request but could not identify a supported jurisdiction. "
-                "Supported jurisdictions: California (CA, Los Angeles, San Francisco) and New York (NY, NYC)."
-            )
-            return AgentResponse(
-                user_goal=user_goal,
-                status=AgentStatus.ERROR,
-                decision_summaries=decision_summaries,
-                error="Unknown Jurisdiction: Please specify California or New York.",
+                decision_summaries=["Received empty dispute description. Cannot run audit."],
+                error="Invalid Request: Please describe your tenancy/deposit dispute.",
             )
 
         # -----------------------------------------------------------------
-        # STEP 3: Call Tool A (READ) -> get_statutory_deadlines
+        # STEP 1 (MCP Tool 1): extract_case_details
         # -----------------------------------------------------------------
-        call_sig_a = f"get_statutory_deadlines:{jurisdiction.lower()}"
-        visited_calls.add(call_sig_a)
-
-        try:
-            deadline_result = self.tenancy_client.call_tool(
-                "get_statutory_deadlines",
-                {"jurisdiction": jurisdiction},
-            )
-            tools_invoked.append({
-                "tool": "get_statutory_deadlines",
-                "arguments": {"jurisdiction": jurisdiction},
-                "isError": deadline_result.get("isError", False),
-            })
-        except Exception as e:
+        extract_args = {
+            "case_text": user_goal,
+            "state": context.get("state") or "",
+            "city": context.get("city") or "",
+            "pin_code": context.get("pin_code") or "",
+            "move_out_date": context.get("move_out_date") or "",
+        }
+        extract_res = self._safe_call("extract_case_details", extract_args, tools_invoked, visited_calls)
+        if not extract_res or extract_res.get("isError") or not isinstance(extract_res.get("data"), dict):
+            err_msg = (extract_res or {}).get("error", "Failed to extract structured case details.")
             return AgentResponse(
                 user_goal=user_goal,
                 status=AgentStatus.ERROR,
-                decision_summaries=[f"Failed to connect to Tenancy Law MCP Server: {str(e)}"],
-                error=f"MCP Service Unavailable: {str(e)}",
-            )
-
-        if deadline_result.get("isError"):
-            err_msg = deadline_result.get("error", "Failed to retrieve statutory deadlines")
-            return AgentResponse(
-                user_goal=user_goal,
-                status=AgentStatus.ERROR,
-                decision_summaries=[f"Statutory Law MCP Tool returned error: {err_msg}"],
+                decision_summaries=[f"Could not extract tenancy details: {err_msg}"],
                 tools_invoked=tools_invoked,
                 error=err_msg,
             )
 
-        statute_data = deadline_result.get("data")
-        if not isinstance(statute_data, dict) or "statutory_deadline_days" not in statute_data:
+        case_data = extract_res["data"]
+
+        # Merge optional numeric overrides from UI/context without inventing missing numbers
+        if context.get("security_deposit_inr") is not None:
+            case_data["security_deposit_inr"] = float(context["security_deposit_inr"])
+        if context.get("amount_returned_inr") is not None:
+            case_data["amount_returned_inr"] = float(context["amount_returned_inr"])
+        if context.get("amount_withheld_inr") is not None:
+            case_data["amount_withheld_inr"] = float(context["amount_withheld_inr"])
+
+        state = case_data.get("state")
+        city = case_data.get("city")
+        deposit_inr = case_data.get("security_deposit_inr")
+        returned_inr = case_data.get("amount_returned_inr")
+        withheld_inr = case_data.get("amount_withheld_inr")
+        deductions = case_data.get("deductions") or []
+
+        # Missing location clarification
+        if not state or not city:
+            return AgentResponse(
+                user_goal=user_goal,
+                status=AgentStatus.NEEDS_CLARIFICATION,
+                clarification_prompt="Which Indian state and city is the rental property located in?",
+                decision_summaries=["Missing property location. Please specify the Indian state and city."],
+                tools_invoked=tools_invoked,
+                extracted_case=case_data,
+                error="Which Indian state and city is the rental property located in?",
+            )
+
+        # Missing security deposit clarification
+        if deposit_inr is None:
+            return AgentResponse(
+                user_goal=user_goal,
+                status=AgentStatus.NEEDS_CLARIFICATION,
+                clarification_prompt="What was the total security deposit amount (in INR) paid at the start of the tenancy?",
+                decision_summaries=["Security deposit amount was not found. Please specify the deposit paid in ₹ (INR) before calculating disputed amounts."],
+                tools_invoked=tools_invoked,
+                extracted_case=case_data,
+                error="Missing security deposit amount in INR.",
+            )
+
+        decision_summaries.append(
+            f"Extracted case details for {city}, {state} (India): Security deposit {format_inr(deposit_inr)}, "
+            f"returned {format_inr(returned_inr)}, withheld {format_inr(withheld_inr)}."
+        )
+
+        # -----------------------------------------------------------------
+        # STEP 2 (MCP Tool 2): check_india_tenancy_deadlines
+        # -----------------------------------------------------------------
+        agreement_deadline = (context.get("rental_agreement_deadline") or "").strip()
+        deadline_args = {
+            "state": state,
+            "city": city,
+            "move_out_date": case_data.get("move_out_date") or "",
+            "deposit_amount": deposit_inr,
+            "amount_returned": returned_inr if returned_inr is not None else 0.0,
+            "amount_withheld": withheld_inr if withheld_inr is not None else 0.0,
+            "rental_agreement_deadline": agreement_deadline,
+            "relevant_case_facts": user_goal[:500],
+        }
+        deadline_res = self._safe_call("check_india_tenancy_deadlines", deadline_args, tools_invoked, visited_calls)
+        if not deadline_res or deadline_res.get("isError") or not isinstance(deadline_res.get("data"), dict):
+            err_msg = (deadline_res or {}).get("error", "Unable to determine applicable legal rules.")
             return AgentResponse(
                 user_goal=user_goal,
                 status=AgentStatus.ERROR,
-                decision_summaries=["Tool returned unexpected or incomplete statutory schema."],
+                decision_summaries=[
+                    "Unable to confidently determine the applicable legal rule. Please review your rental agreement and verify the applicable local/state requirements."
+                ],
                 tools_invoked=tools_invoked,
-                error="Malformed Tool Response: Missing required statutory fields.",
+                extracted_case=case_data,
+                error=err_msg,
             )
 
-        statutory_deadline = statute_data["statutory_deadline_days"]
-        citation = statute_data.get("statute_citation", "State Housing Statute")
-        forfeiture_rule = statute_data.get("forfeiture_on_deadline_breach", False)
-        penalty_multiplier = statute_data.get("bad_faith_penalty_multiplier", 1.0)
-        display_name = statute_data.get("display_name", jurisdiction)
+        deadline_data = deadline_res["data"]
+        decision_summaries.append(deadline_data.get("explanation", ""))
 
-        decision_summaries.append(
-            f"I checked {citation} and found that landlords in {display_name} must return security deposits "
-            f"and provide an itemized statement within {statutory_deadline} calendar days."
+        # -----------------------------------------------------------------
+        # STEP 3 (MCP Tool 3): evaluate_wear_and_tear per deduction
+        # -----------------------------------------------------------------
+        evidence_items = context.get("evidence_items") or []
+        evidence_notes = (context.get("evidence_notes") or "").strip()
+
+        # If no deduction line items parsed but money withheld, audit generic withheld deduction
+        audit_targets = deductions if deductions else (
+            [{"category": "Unspecified deposit deduction", "claimed_amount_inr": withheld_inr, "amount_specified": withheld_inr is not None}]
+            if (withheld_inr or 0) > 0 else []
         )
 
-        deadline_violated = False
-        if days_elapsed is not None and days_elapsed > statutory_deadline:
-            deadline_violated = True
-            decision_summaries.append(
-                f"Notice was delivered {days_elapsed} days after move-out, which exceeds the {statutory_deadline}-day statutory limit. "
-                f"Under {citation}, the landlord has forfeited the legal right to retain any portion of your deposit."
-            )
+        disputable_total = 0.0
+        has_unitemized = False
+        disputed_statements: List[str] = []
 
-        # -----------------------------------------------------------------
-        # STEP 4: Call Tool B (READ/ANALYZE) -> evaluate_wear_and_tear
-        # -----------------------------------------------------------------
-        total_billed = 0.0
-        total_unlawful_substantive = 0.0
-        violations_list = []
+        tenancy_months = case_data.get("tenancy_months")
+        age_cond = f"{int(tenancy_months)} months occupancy" if tenancy_months else "Tenancy duration not specified"
 
-        if deadline_violated:
-            violations_list.append(
-                f"Statutory Deadline Breach: Notice was delivered on Day {days_elapsed}, exceeding the mandatory "
-                f"{statutory_deadline}-day limit under {citation}. Under state law, this triggers automatic forfeiture."
-            )
+        for d in audit_targets:
+            cat = d.get("category", "Deduction")
+            amt = d.get("claimed_amount_inr")
+            if amt is None:
+                has_unitemized = True
 
-        for item in line_items:
-            cat = item["category"]
-            amt = item["amount"]
-            total_billed += amt
-
-            call_sig_b = f"evaluate_wear_and_tear:{cat}:{amt}:{tenancy_years}"
-            if call_sig_b in visited_calls:
-                continue  # Repeated execution safeguard
-            visited_calls.add(call_sig_b)
-
-            if len(tools_invoked) >= self.MAX_TOOL_CALLS:
-                break  # Max tool calls limit safeguard
-
-            try:
-                wear_result = self.tenancy_client.call_tool(
-                    "evaluate_wear_and_tear",
-                    {
-                        "item_category": cat,
-                        "tenancy_years": tenancy_years,
-                        "amount": amt,
-                        "jurisdiction": jurisdiction,
-                    },
-                )
-                tools_invoked.append({
-                    "tool": "evaluate_wear_and_tear",
-                    "arguments": {"item_category": cat, "tenancy_years": tenancy_years, "amount": amt},
-                    "isError": wear_result.get("isError", False),
-                })
-
-                if not wear_result.get("isError") and isinstance(wear_result.get("data"), dict):
-                    w_data = wear_result["data"]
-                    itemized_audits.append(w_data)
-                    unlawful = w_data.get("unlawful_charge", 0.0)
-                    total_unlawful_substantive += unlawful
-
-                    if unlawful > 0:
-                        decision_summaries.append(
-                            f"I analyzed the deduction of ${amt:,.2f} for '{cat}' over {tenancy_years:.1f} years of occupancy "
-                            f"and found that under {citation}, ${unlawful:,.2f} constitutes ordinary wear and tear."
-                        )
-                        violations_list.append(
-                            f"Unlawful Wear & Tear Deduction: ${unlawful:,.2f} for '{cat}' exceeds allowable useful life standards "
-                            f"under {citation}."
-                        )
+            wear_args = {
+                "item": cat,
+                "deduction_amount": amt,
+                "age_condition": age_cond,
+                "description": user_goal[:300],
+                "tenant_evidence": evidence_items,
+                "property_type": case_data.get("property_type", "Residential"),
+            }
+            wear_res = self._safe_call("evaluate_wear_and_tear", wear_args, tools_invoked, visited_calls)
+            if wear_res and not wear_res.get("isError") and isinstance(wear_res.get("data"), dict):
+                w_data = wear_res["data"]
+                itemized_audits.append(w_data)
+                est_disp = w_data.get("estimated_disputed_amount_inr")
+                if isinstance(est_disp, (int, float)) and est_disp > 0:
+                    disputable_total += float(est_disp)
+                    disputed_statements.append(
+                        f"{cat} ({format_inr(amt)} claimed; {format_inr(est_disp)} potentially disputable): "
+                        f"{w_data.get('classification')} — {w_data.get('short_assessment')}"
+                    )
                 else:
-                    # Partial tool failure: record and continue gracefully
-                    decision_summaries.append(f"Could not complete wear-and-tear audit for '{cat}'; relying on deadline audit.")
-            except Exception as e:
-                # Partial tool failure recovery
-                decision_summaries.append(f"Wear-and-tear tool temporarily unavailable for '{cat}': {str(e)}")
+                    disputed_statements.append(
+                        f"{cat} ({format_inr(amt)}): {w_data.get('classification')} — {w_data.get('status_label')}"
+                    )
+                decision_summaries.append(
+                    f"Analyzed '{cat}' ({format_inr(amt)}): classified as '{w_data.get('classification')}' ({w_data.get('status_badge')})."
+                )
+            else:
+                decision_summaries.append(f"Deduction analysis unavailable for '{cat}'; marked for manual verification.")
 
-        # -----------------------------------------------------------------
-        # STEP 5: Synthesis & Dispute Determination
-        # -----------------------------------------------------------------
-        # Safe fallback check for amounts mentioned in text
-        fallback_amounts = re.findall(r"\$\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{2})?)", user_goal)
-        fallback_amount = float(fallback_amounts[0].replace(",", "")) if fallback_amounts else 0.0
-
-        # If deadline violated, 100% of deposit is recoverable under forfeiture
-        if deadline_violated:
-            final_dispute_amount = total_billed if total_billed > 0 else fallback_amount
-        else:
-            final_dispute_amount = total_unlawful_substantive if total_unlawful_substantive > 0 else (total_billed if total_billed > 0 else fallback_amount)
-
-        potential_penalties = round(final_dispute_amount * penalty_multiplier, 2) if final_dispute_amount > 0 else 0.0
-
-        if potential_penalties > 0:
+        # If landlord withheld money without itemizing per-item amounts, flag remaining withheld balance as disputable pending invoices
+        if has_unitemized and (withheld_inr or 0) > 0 and disputable_total == 0:
+            disputable_total = float(withheld_inr)
             decision_summaries.append(
-                f"You are also eligible to petition for statutory bad-faith damages up to ${potential_penalties:,.2f} "
-                f"({penalty_multiplier:.0f}x deposit amount)."
+                f"Withheld sum of {format_inr(withheld_inr)} lacks itemized breakup; full amount marked potentially disputable pending supporting invoices."
             )
 
         # -----------------------------------------------------------------
-        # STEP 6: Propose Consequential Action & Halt at Approval Gate
+        # STEP 4 (MCP Tool 4): assess_evidence
         # -----------------------------------------------------------------
+        ev_args = {
+            "evidence_items": evidence_items,
+            "evidence_notes": evidence_notes,
+            "deduction_categories": [d.get("category", "") for d in audit_targets],
+        }
+        ev_res = self._safe_call("assess_evidence", ev_args, tools_invoked, visited_calls)
+        evidence_data = ev_res.get("data", {}) if (ev_res and not ev_res.get("isError")) else {
+            "evidence_strength": "Missing",
+            "missing_recommended_evidence": ["Rental agreement", "Move-out photos", "Deduction statement"],
+            "recommendations": ["Gather available agreement copies, receipts, and handover photos."],
+        }
+
+        ev_strength = evidence_data.get("evidence_strength", "Missing")
+        decision_summaries.append(f"Evidence assessment completed: overall evidence strength is '{ev_strength}'.")
+
+        # -----------------------------------------------------------------
+        # STEP 5: Synthesis & Action Staging (HALT at Approval Gate)
+        # -----------------------------------------------------------------
+        effective_withheld = float(withheld_inr) if withheld_inr is not None else 0.0
+        requested_refund = round(disputable_total, 2) if disputable_total > 0 else effective_withheld
+
+        # Ensure requested refund does not exceed withheld deposit unless specified
+        if effective_withheld > 0 and requested_refund > effective_withheld:
+            requested_refund = effective_withheld
+
         proposed_action = None
-        if final_dispute_amount > 0:
-            decision_summaries.append(
-                f"The best option is to issue a formal legal demand letter citing {citation} for the return of "
-                f"${final_dispute_amount:,.2f}."
-            )
-            decision_summaries.append(
-                "This action will generate a legally binding formal demand notice with statutory citations. "
-                "Approval is required before continuing."
+        if requested_refund > 0:
+            legal_basis_text = (
+                f"Applicable basis: {deadline_data.get('applicable_basis', 'Requires verification')} "
+                f"({state} residential tenancy principles; Transfer of Property Act, 1882 s.108(B)(m); "
+                f"Indian Contract Act, 1872 s.73–74)."
             )
 
-            what_desc = f"Compile and stage a formal legal demand notice demanding the full return of ${final_dispute_amount:,.2f}."
+            decision_summaries.append(
+                f"Recommended action: Prepare a formal demand notice for {format_inr(requested_refund)} "
+                f"seeking refund of potentially disputable deductions and/or itemized vendor invoices. Human approval is required."
+            )
+
+            what_desc = (
+                f"Draft and compile a formal Indian tenant demand notice requesting refund of {format_inr(requested_refund)} "
+                f"(out of {format_inr(effective_withheld)} withheld) and itemized proof of deductions."
+            )
             why_desc = (
-                f"Notice received on Day {days_elapsed or 'N/A'} breached the statutory deadline under {citation}. "
-                f"Furthermore, deductions totaling ${total_unlawful_substantive:,.2f} violate normal wear-and-tear guidelines."
+                f"{deadline_data.get('explanation', '')} Additionally, {len(itemized_audits)} deduction item(s) were reviewed "
+                f"under ordinary wear-and-tear and Contract Act substantiation standards."
             )
             consequences = (
-                f"A certified-mail ready formal demand letter citing {citation} will be compiled and made available. "
-                f"It demands payment within 10 calendar days before small claims filing."
+                f"Generates an editable, exportable (PDF / DOCX / TXT) formal demand notice ready for your review. "
+                f"Allows a {14}-day reasonable response period without prejudice to your legal remedies."
             )
             w_not_happen = (
-                "TenantShield will NOT automatically email or send mail to your landlord without your explicit consent. "
-                "It will NOT file court petitions automatically, and will NOT charge your bank account."
+                "TenantShield will NOT automatically send messages or emails to your landlord, will NOT file court or police complaints, "
+                "and will NOT make binding legal claims on your behalf."
             )
 
-            # Register with Action Manager
+            prop_addr_parts = [p for p in [city, state, case_data.get("pin_code"), "India"] if p]
+            default_prop_addr = ", ".join(prop_addr_parts)
+
+            ev_names = [r["item"] for r in evidence_data.get("recognized_evidence", [])]
+            ev_summary_str = (
+                f"Evidence Strength: {ev_strength}. Available records: {', '.join(ev_names)}."
+                if ev_names
+                else f"Evidence Strength: {ev_strength}. Supporting records to be attached by tenant as applicable."
+            )
+
             action_prop = action_manager.create_proposal(
                 action_type="STAGE_LEGAL_DEMAND_LETTER",
-                target="Landlord / Property Management",
+                target="Landlord / Property Owner",
                 what=what_desc,
                 why=why_desc,
                 data_involved={
-                    "jurisdiction": display_name,
-                    "statutory_citation": citation,
-                    "dispute_amount": final_dispute_amount,
-                    "statutory_penalties": potential_penalties,
-                    "total_claim": final_dispute_amount + potential_penalties,
-                    "violations": violations_list if violations_list else [f"Unlawful deposit withholding under {citation}"],
-                    "days_elapsed": days_elapsed,
-                    "statutory_deadline_days": statutory_deadline,
-                    "demand_deadline_days": 10,
+                    "country": "India",
+                    "state": state,
+                    "city": city,
+                    "property_address": default_prop_addr,
+                    "tenant_name": case_data.get("tenant_name") or "",
+                    "move_out_date": case_data.get("move_out_date") or "[Move-Out Date]",
+                    "security_deposit_inr": deposit_inr,
+                    "amount_returned_inr": returned_inr,
+                    "amount_withheld_inr": effective_withheld,
+                    "requested_refund_inr": requested_refund,
+                    "disputed_deductions": disputed_statements if disputed_statements else ["Disputed withholding of security deposit without verified repair invoices."],
+                    "legal_basis": legal_basis_text,
+                    "evidence_summary": ev_summary_str,
+                    "demand_deadline_days": 14,
                 },
                 consequences_if_approved=consequences,
                 what_will_not_happen=w_not_happen,
@@ -389,15 +419,12 @@ class TenantShieldAgent:
                 action_id=action_prop.action_id,
                 action_type="STAGE_LEGAL_DEMAND_LETTER",
                 risk_level="HIGH",
-                target="Landlord / Property Management",
-                dispute_amount=final_dispute_amount,
-                statutory_penalties=potential_penalties,
-                statutory_citation=citation,
-                violations=violations_list if violations_list else [f"Unlawful deposit withholding under {citation}"],
-                description=(
-                    f"Draft and stage formal demand letter demanding full refund of ${final_dispute_amount:,.2f} "
-                    f"due to statutory violations under {citation}."
-                ),
+                target="Landlord / Property Owner",
+                requested_refund_inr=requested_refund,
+                amount_withheld_inr=effective_withheld,
+                legal_basis=legal_basis_text,
+                disputed_deductions=action_prop.data_involved["disputed_deductions"],
+                description=f"Prepare formal Indian tenant demand notice requesting {format_inr(requested_refund)} refund / itemization.",
                 what=what_desc,
                 why=why_desc,
                 data_involved=action_prop.data_involved,
@@ -409,9 +436,7 @@ class TenantShieldAgent:
             self._last_staged_action = proposed_action
             final_status = AgentStatus.AWAITING_APPROVAL
         else:
-            decision_summaries.append(
-                "Based on the provided information, no statutory deadline breach or unlawful wear-and-tear deductions were detected."
-            )
+            decision_summaries.append("No withheld deposit or disputable deduction balance identified.")
             final_status = AgentStatus.RESOLVED
 
         return AgentResponse(
@@ -419,19 +444,23 @@ class TenantShieldAgent:
             status=final_status,
             decision_summaries=decision_summaries,
             tools_invoked=tools_invoked,
-            findings={
-                "jurisdiction": display_name,
-                "statutory_citation": citation,
-                "statutory_deadline_days": statutory_deadline,
-                "days_elapsed": days_elapsed,
-                "deadline_violated": deadline_violated,
-                "total_billed": total_billed,
-                "dispute_amount": final_dispute_amount,
-                "recoverable_principal": final_dispute_amount,
-                "statutory_penalties_eligible": potential_penalties,
-                "total_claim": final_dispute_amount + potential_penalties,
-            },
+            extracted_case=case_data,
+            deadline_check=deadline_data,
             itemized_audits=itemized_audits,
+            evidence_assessment=evidence_data,
+            findings={
+                "country": "India",
+                "state": state,
+                "city": city,
+                "move_out_date": case_data.get("move_out_date"),
+                "security_deposit_inr": deposit_inr,
+                "amount_returned_inr": returned_inr if returned_inr is not None else 0.0,
+                "amount_withheld_inr": effective_withheld,
+                "potentially_disputable_inr": requested_refund,
+                "legal_basis": deadline_data.get("applicable_basis", "Requires verification"),
+                "deadline_status": deadline_data.get("status"),
+                "evidence_strength": ev_strength,
+            },
             proposed_action=proposed_action,
         )
 
@@ -443,7 +472,6 @@ class TenantShieldAgent:
         action_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """ACTION/WRITE EXECUTION: Safely delegated to ActionManager with idempotency."""
-        # Resolve action_id if not explicitly provided
         act_id = action_id or (self._last_staged_action.action_id if self._last_staged_action else None)
 
         if not approved:
@@ -452,7 +480,7 @@ class TenantShieldAgent:
             return {
                 "success": False,
                 "status": "REJECTED_BY_USER",
-                "message": "Action cancelled by user. No document compiled or dispatched.",
+                "message": "Action cancelled by user. No notice finalized.",
                 "approved": False,
             }
 
@@ -474,14 +502,12 @@ class TenantShieldAgent:
         return result
 
     def reject_action(self, action_id: Optional[str] = None, reason: Optional[str] = None) -> Dict[str, Any]:
-        """Explicit action rejection."""
         act_id = action_id or (self._last_staged_action.action_id if self._last_staged_action else None)
         if not act_id:
             return {"success": False, "status": "ERROR", "message": "No active action found to reject."}
         return action_manager.reject_action(act_id, reason=reason)
 
     def cancel_action(self, action_id: Optional[str] = None) -> Dict[str, Any]:
-        """Explicit action cancellation."""
         act_id = action_id or (self._last_staged_action.action_id if self._last_staged_action else None)
         if not act_id:
             return {"success": False, "status": "ERROR", "message": "No active action found to cancel."}

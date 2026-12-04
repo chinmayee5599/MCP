@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -9,6 +9,7 @@ import time
 from app.config import settings
 from app.mcp_client import tenancy_mcp_client, notice_mcp_client, MCPRegistry
 from app.agent import agent, AgentResponse, AgentStatus
+from app.document_exporter import generate_pdf_bytes, generate_docx_bytes
 
 # Initialize FastAPI application
 app = FastAPI(
@@ -60,6 +61,11 @@ class HumanApprovalRequest(BaseModel):
     reason: Optional[str] = Field(default=None, description="Optional reason if rejecting")
 
 
+class DocumentExportRequest(BaseModel):
+    notice_text: str = Field(..., description="Final or edited demand notice text")
+    filename_prefix: Optional[str] = Field(default="TenantShield_Demand_Notice_India")
+
+
 # -------------------------------------------------------------------------
 # Routes
 # -------------------------------------------------------------------------
@@ -98,15 +104,17 @@ def system_status():
     return {
         "status": "online",
         "project": settings.PROJECT_NAME,
+        "region": "India",
+        "currency": "INR",
         "version": settings.VERSION,
         "environment": settings.ENVIRONMENT,
-        "phase": "Phase 4 - Complete MCP Ecosystem",
+        "phase": "India-First Tenant Rights & MCP Edition",
         "mcp_ready": True,
         "mcp_active": mcp_active,
         "mcp_servers_available": [
-            "tenancy_law_mcp (connected via stdio JSON-RPC 2.0)",
-            "formal_notice_mcp (connected via stdio JSON-RPC 2.0)",
-            "local_document_mcp (staged document parser)",
+            "tenancy_law_mcp (India tenancy rules, wear-and-tear & evidence via stdio)",
+            "formal_notice_mcp (Indian formal demand notice compiler via stdio)",
+            "document_exporter (PDF & DOCX notice builder)",
         ],
         "registered_mcp_tools": registered_tools,
         "agent_ready": True,
@@ -194,6 +202,34 @@ def get_action_details(action_id: str):
     if not proposal:
         raise HTTPException(status_code=404, detail=f"Action '{action_id}' not found.")
     return proposal
+
+
+@app.post("/api/agent/export-pdf", summary="Export Demand Notice as PDF")
+def export_notice_pdf(req: DocumentExportRequest):
+    """Generates and streams a clean A4 PDF of the approved/edited demand notice."""
+    if not req.notice_text or not req.notice_text.strip():
+        raise HTTPException(status_code=400, detail="Notice text cannot be empty.")
+    pdf_bytes = generate_pdf_bytes(req.notice_text)
+    filename = f"{req.filename_prefix}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.post("/api/agent/export-docx", summary="Export Demand Notice as Word DOCX")
+def export_notice_docx(req: DocumentExportRequest):
+    """Generates and streams a clean .docx Word document of the approved/edited demand notice."""
+    if not req.notice_text or not req.notice_text.strip():
+        raise HTTPException(status_code=400, detail="Notice text cannot be empty.")
+    docx_bytes = generate_docx_bytes(req.notice_text)
+    filename = f"{req.filename_prefix}.docx"
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @app.on_event("shutdown")

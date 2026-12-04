@@ -1,48 +1,40 @@
-"""TenantShield Action Safety & Human Approval Manager — Phase 5
+"""TenantShield Safety & Human Control Manager
 
-Enforces the non-negotiable principle:
-AI can recommend and prepare actions; the human controls consequential execution.
-
-Implements the complete action lifecycle:
-PROPOSED -> [APPROVED / REJECTED / CANCELLED] -> EXECUTING -> [SUCCESS / FAILURE] -> (RETRY)
-
-Protections:
-- Concurrency / Double-Click Prevention (Atomic Lock per Action)
-- Duplicate Execution Rejection (Idempotency)
-- Stale Approval Expiration (TTL-based expiration)
-- Invalid / Tampered Action Detection
-- Safe Failure Capture & Transient Error Retry
-- Sensitive Data Masking in Logs
+Handles the complete, thread-safe lifecycle of all consequential actions:
+- ProposedAction state tracking (PROPOSED -> EXECUTING -> SUCCESS / FAILURE / REJECTED / CANCELLED)
+- Atomic double-click & duplicate execution protection via per-action locks
+- Expiration / stale approval prevention (TTL window)
+- Explicit rejection & cancellation without tool execution side-effects
+- Retry support for transient tool failures
+- Sensitive data masking in logs
 """
 
+import threading
 import time
 import uuid
 import logging
-import threading
 from enum import Enum
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 from app.mcp_client import notice_mcp_client
 
-# Configure safe logging (no secrets, masked PII)
 logger = logging.getLogger("tenantshield.safety")
-logger.setLevel(logging.INFO)
 if not logger.handlers:
     handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("[SAFETY] %(asctime)s - %(levelname)s - %(message)s"))
+    formatter = logging.Formatter("[SAFETY] %(asctime)s - %(levelname)s - %(message)s")
+    handler.setFormatter(formatter)
     logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
 
 
 class ActionLifecycleState(str, Enum):
     PROPOSED = "PROPOSED"
-    CONFIRMED = "CONFIRMED"
-    APPROVED = "APPROVED"
-    REJECTED = "REJECTED"
-    CANCELLED = "CANCELLED"
     EXECUTING = "EXECUTING"
     SUCCESS = "SUCCESS"
     FAILURE = "FAILURE"
+    REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class ProposedActionDetails(BaseModel):
@@ -52,10 +44,10 @@ class ProposedActionDetails(BaseModel):
     action_type: str = Field(..., description="Action identifier: STAGE_LEGAL_DEMAND_LETTER")
     risk_level: str = Field(default="HIGH", description="Risk level: HIGH")
     target: str = Field(..., description="Entity affected by the action")
-    
+
     # 5 Mandatory Transparency Disclosures
     what: str = Field(..., description="Exact description of what the AI proposes to do")
-    why: str = Field(..., description="Factual and statutory justification for this action")
+    why: str = Field(..., description="Factual and contractual/legal justification for this action")
     data_involved: Dict[str, Any] = Field(default_factory=dict, description="Itemized data and parameters involved")
     consequences_if_approved: str = Field(..., description="What will happen once authorized")
     what_will_not_happen: str = Field(..., description="Explicit boundaries of what this action will NOT do")
@@ -63,7 +55,15 @@ class ProposedActionDetails(BaseModel):
     # State & Governance
     state: ActionLifecycleState = ActionLifecycleState.PROPOSED
     editable_fields: List[str] = Field(default_factory=lambda: [
-        "tenant_name", "landlord_name", "rental_address", "move_out_date", "demand_deadline_days"
+        "tenant_name",
+        "tenant_address",
+        "landlord_name",
+        "landlord_address",
+        "property_address",
+        "lease_dates",
+        "move_out_date",
+        "payment_details",
+        "demand_deadline_days",
     ])
     rejection_reason: Optional[str] = None
     execution_result: Optional[Dict[str, Any]] = None
@@ -147,7 +147,7 @@ class ActionManager:
             }
 
         action_lock = self._get_action_lock(action_id)
-        
+
         # Concurrency / Double-Click Lock
         if not action_lock.acquire(blocking=False):
             logger.warning(f"Blocked duplicate concurrent click on action {action_id}")
@@ -188,20 +188,35 @@ class ActionManager:
             proposal.state = ActionLifecycleState.EXECUTING
             logger.info(f"Action {action_id} authorized by user. Commencing MCP execution...")
 
-            # 4. Prepare parameters with user overrides
+            # 4. Prepare India-first parameters with user overrides
             overrides = user_overrides or {}
             data = proposal.data_involved
 
+            req_refund = overrides.get(
+                "requested_refund_inr",
+                overrides.get("dispute_amount", data.get("requested_refund_inr", data.get("dispute_amount", 0.0))),
+            )
+
             tool_args = {
-                "tenant_name": overrides.get("tenant_name", data.get("tenant_name", "Tenant")),
-                "landlord_name": overrides.get("landlord_name", data.get("landlord_name", "Landlord / Property Management")),
-                "rental_address": overrides.get("rental_address", data.get("rental_address", "Rental Property Address")),
-                "move_out_date": overrides.get("move_out_date", data.get("move_out_date", "Move-Out Date")),
-                "dispute_amount": float(overrides.get("dispute_amount", data.get("dispute_amount", 0.0))),
-                "statutory_penalties": float(overrides.get("statutory_penalties", data.get("statutory_penalties", 0.0))),
-                "violations": data.get("violations", []),
-                "statutory_citation": data.get("statutory_citation", "State Housing Law"),
-                "demand_deadline_days": int(overrides.get("demand_deadline_days", data.get("demand_deadline_days", 10))),
+                "tenant_name": overrides.get("tenant_name", data.get("tenant_name") or "[Tenant Full Name]"),
+                "tenant_address": overrides.get("tenant_address", data.get("tenant_address") or "[Tenant Current Correspondence Address]"),
+                "landlord_name": overrides.get("landlord_name", data.get("landlord_name") or "[Landlord / Owner Name]"),
+                "landlord_address": overrides.get("landlord_address", data.get("landlord_address") or "[Landlord Postal / Email Address]"),
+                "property_address": overrides.get(
+                    "property_address",
+                    overrides.get("rental_address", data.get("property_address") or "[Rented Property Address, City, State]"),
+                ),
+                "lease_dates": overrides.get("lease_dates", data.get("lease_dates") or "[Move-In Date] to [Move-Out Date]"),
+                "move_out_date": overrides.get("move_out_date", data.get("move_out_date") or "[Move-Out Date]"),
+                "security_deposit_inr": data.get("security_deposit_inr"),
+                "amount_returned_inr": data.get("amount_returned_inr"),
+                "amount_withheld_inr": data.get("amount_withheld_inr"),
+                "requested_refund_inr": float(req_refund),
+                "disputed_deductions": data.get("disputed_deductions") or data.get("violations", []),
+                "legal_basis": data.get("legal_basis") or data.get("statutory_citation", "Applicable Indian contract and tenancy principles"),
+                "evidence_summary": overrides.get("evidence_summary", data.get("evidence_summary") or ""),
+                "payment_details": overrides.get("payment_details", data.get("payment_details") or ""),
+                "demand_deadline_days": int(overrides.get("demand_deadline_days", data.get("demand_deadline_days", 14))),
             }
 
             # 5. Execute Action/Write MCP Tool
@@ -245,7 +260,7 @@ class ActionManager:
                 "approved": True,
                 "action_id": action_id,
                 "document": doc_data,
-                "message": "Action authorized and completed. Formal legal notice compiled successfully.",
+                "message": "Action authorized and completed. Formal demand notice generated successfully.",
             }
 
         finally:

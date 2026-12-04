@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TenantShield — Autonomous Security Deposit & Lease Rights Defender</title>
+    <title>TenantShield — India-First Autonomous Security Deposit & Lease Rights Defender</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/static/css/style.css">
@@ -25,8 +25,8 @@
                         <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             Make MCP Matter
                         </span>
-                        <span class="text-[11px] font-mono text-slate-400">
-                            Stdio
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-teal-300 border border-slate-700">
+                            India • INR (₹)
                         </span>
                     </div>
                     <p class="text-xs text-slate-400">Autonomous Lease & Security Deposit Defender</p>
@@ -49,86 +49,184 @@
         <!-- Banner / Hero Summary -->
         <div class="text-center max-w-3xl mx-auto space-y-2">
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Don’t Let Landlords Pocket Your Deposit.
+                Protect Your Security Deposit Under Indian Tenancy &amp; Contract Law.
             </h2>
             <p class="text-sm text-slate-400 leading-relaxed">
-                TenantShield deploys specialized <span class="text-emerald-400 font-medium">Model Context Protocol (MCP)</span> tools over standard stdio pipes to audit landlord deductions against municipal civil codes, useful life standards, and statutory return deadlines.
+                TenantShield deploys specialized <span class="text-emerald-400 font-medium">Model Context Protocol (MCP)</span> tools over stdio pipes to audit security-deposit deductions in <span class="text-teal-300 font-medium">INR (₹)</span>, check applicable Indian legal &amp; contractual bases, evaluate evidence, and draft formal demand notices only with your explicit approval.
             </p>
         </div>
 
-        <!-- Section 1: User Input & Demo Presets -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
+        <!-- Section 1: Location-First Input, Evidence & Demo Presets -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
                 <div>
                     <h3 class="font-semibold text-white text-sm flex items-center gap-2">
-                        <span>1. Dispute Statement & Parameters</span>
+                        <span>1. Tenancy Details, Property Location &amp; Dispute Statement</span>
                     </h3>
-                    <p class="text-xs text-slate-400">Describe your tenancy dispute or select a curated hackathon demo case below.</p>
+                    <p class="text-xs text-slate-400">Describe your deposit dispute in plain English or load a curated Indian tenancy case below.</p>
                 </div>
 
-                <!-- 1-Click Demo Presets -->
+                <!-- 1-Click India Demo Presets -->
                 <div class="flex items-center gap-2 flex-wrap text-xs">
-                    <span class="text-slate-500 text-[11px] font-medium">Load Preset:</span>
-                    <button type="button" id="preset-la-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-emerald-400 transition-colors">
-                        📍 Los Angeles ($1,050 Deduction)
+                    <span class="text-slate-500 text-[11px] font-medium">Load Demo Case:</span>
+                    <button type="button" id="preset-bengaluru-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-emerald-400 transition-colors">
+                        📍 Bengaluru (₹25,000 Withheld)
                     </button>
-                    <button type="button" id="preset-ny-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-emerald-400 transition-colors">
-                        📍 New York City ($900 Deduction)
+                    <button type="button" id="preset-mumbai-btn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-emerald-400 transition-colors">
+                        📍 Mumbai Leave &amp; License (₹18,500)
                     </button>
                 </div>
             </div>
 
-            <div class="space-y-4">
+            <!-- Location-First Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
                 <div>
-                    <textarea id="dispute-input" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500 font-sans leading-relaxed" placeholder="e.g., I lived in an apartment in Los Angeles for 3 years. My landlord sent me a notice 26 days after move-out deducting $600 for wall painting and $450 for carpet cleaning. Help me get my deposit back."></textarea>
-                    <p id="input-error-msg" class="hidden text-rose-400 text-xs font-medium mt-1.5"></p>
+                    <label for="state-select" class="block text-slate-400 text-[11px] mb-1 font-medium">State / UT (India)</label>
+                    <select id="state-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
+                        <option value="">Auto-detect from case text</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Delhi">Delhi (NCT)</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Haryana">Haryana</option>
+                    </select>
                 </div>
+                <div>
+                    <label for="city-input" class="block text-slate-400 text-[11px] mb-1 font-medium">City</label>
+                    <input type="text" id="city-input" placeholder="e.g. Bengaluru, Mumbai" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="pin-input" class="block text-slate-400 text-[11px] mb-1 font-medium">PIN Code (Optional)</label>
+                    <input type="text" id="pin-input" maxlength="6" placeholder="e.g. 560001" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="move-out-input" class="block text-slate-400 text-[11px] mb-1 font-medium">Move-out Date</label>
+                    <input type="text" id="move-out-input" placeholder="e.g. 01-11-2026" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                    <label for="agreement-deadline-input" class="block text-slate-400 text-[11px] mb-1 font-medium">Agreement Refund Clause</label>
+                    <input type="text" id="agreement-deadline-input" placeholder="e.g. 15 days (optional)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 text-xs">
-                        <span class="text-slate-400">Jurisdiction:</span>
-                        <select id="jurisdiction-select" class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-emerald-500">
-                            <option value="California">California (Civil Code § 1950.5)</option>
-                            <option value="New York">New York (General Obligations Law § 7-108)</option>
-                        </select>
+            <!-- Dispute Statement Input -->
+            <div>
+                <label for="dispute-input" class="block text-slate-400 text-[11px] mb-1.5 font-medium">Dispute Description (Include deposit paid, amount returned, and deductions in ₹ / INR)</label>
+                <textarea id="dispute-input" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-emerald-500 font-sans leading-relaxed" placeholder="e.g., I moved out of my Bengaluru apartment on 1 November 2026. I paid ₹80,000 as security deposit. My landlord returned ₹55,000 and deducted ₹25,000 (Painting — ₹10,000, Cleaning — ₹5,000, Cupboard damage — ₹10,000)."></textarea>
+                <p id="input-error-msg" class="hidden text-rose-400 text-xs font-medium mt-1.5"></p>
+            </div>
+
+            <!-- Evidence Collection Panel -->
+            <div class="pt-2 border-t border-slate-800/80">
+                <details class="text-xs group" open>
+                    <summary class="font-medium text-slate-300 hover:text-emerald-400 cursor-pointer flex items-center justify-between select-none">
+                        <span class="flex items-center gap-1.5">
+                            <svg class="w-4 h-4 transition-transform group-open:rotate-90 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                            <span>Available Supporting Evidence (Used by MCP <code class="font-mono text-teal-300">assess_evidence</code> tool)</span>
+                        </span>
+                        <span id="evidence-count-pill" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">0 selected</span>
+                    </summary>
+                    <div class="mt-3 space-y-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Rental agreement">
+                                <span class="text-slate-300">Rental agreement</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Deposit/payment receipt">
+                                <span class="text-slate-300">Deposit/payment receipt</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Bank transaction">
+                                <span class="text-slate-300">Bank transaction</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Move-in photos">
+                                <span class="text-slate-300">Move-in photos</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Move-out photos">
+                                <span class="text-slate-300">Move-out photos</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Videos">
+                                <span class="text-slate-300">Videos</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Inspection report">
+                                <span class="text-slate-300">Inspection report</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Landlord messages">
+                                <span class="text-slate-300">Landlord messages</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Deduction statement">
+                                <span class="text-slate-300">Deduction statement</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Repair invoices">
+                                <span class="text-slate-300">Repair invoices</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Cleaning invoices">
+                                <span class="text-slate-300">Cleaning invoices</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                                <input type="checkbox" class="evidence-checkbox accent-emerald-500" value="Handover records">
+                                <span class="text-slate-300">Handover records</span>
+                            </label>
+                        </div>
+                        <input type="text" id="evidence-notes" placeholder="Optional evidence notes (e.g., WhatsApp handover messages dated 01-11-2026, NEFT UTR ref...)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
                     </div>
+                </details>
+            </div>
 
-                    <button type="button" id="run-audit-btn" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
-                        <span id="audit-btn-text">Run MCP Legal Audit</span>
-                        <svg id="audit-spinner" class="hidden animate-spin h-4 w-4 text-slate-950" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-                        </svg>
-                    </button>
-                </div>
+            <div class="flex items-center justify-end pt-2">
+                <button type="button" id="run-audit-btn" class="bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+                    <span id="audit-btn-text">Run MCP Legal Audit</span>
+                    <svg id="audit-spinner" class="hidden animate-spin h-4 w-4 text-slate-950" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                </button>
             </div>
         </div>
 
-        <!-- Section 2: MCP Orchestration Stepper (Visual Architecture Pipeline) -->
-        <div id="stepper-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
-            <h3 class="font-semibold text-white text-xs uppercase tracking-wider text-slate-400 mb-4 flex items-center justify-between">
+        <!-- Section 2: MCP Orchestration Stepper & Tool Activity -->
+        <div id="stepper-section" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+            <h3 class="font-semibold text-white text-xs uppercase tracking-wider text-slate-400 flex items-center justify-between">
                 <span class="flex items-center gap-2">
                     <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                     </svg>
-                    <span>MCP Pipeline Activity (Stdio Transport)</span>
+                    <span>MCP Tool Activity &amp; Pipeline (Stdio Transport)</span>
                 </span>
                 <span id="pipeline-status-badge" class="text-[11px] font-mono text-slate-500 lowercase">idle</span>
             </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 text-xs">
-                <!-- Step 1: Goal Extraction -->
+                <!-- Step 1: Extract & Understanding -->
                 <div id="step-card-1" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-slate-600 step-dot"></span>
-                                <span class="font-bold text-slate-200">1. Goal Parse</span>
+                                <span class="font-bold text-slate-200">1. Understanding</span>
                             </div>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 step-tag">CLIENT</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 step-tag">MCP • stdio</span>
                         </div>
-                        <p class="text-[11px] font-mono text-emerald-400/90 font-medium truncate mb-1 step-tool">Natural Language</p>
-                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Extract jurisdiction, timeline & deductions</p>
+                        <p class="text-[11px] font-mono text-emerald-400/90 font-medium truncate mb-1 step-tool">extract_case_details</p>
+                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Extracting tenancy details &amp; INR sums</p>
                     </div>
                     <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
                         <span class="text-slate-500">Status</span>
@@ -136,18 +234,18 @@
                     </div>
                 </div>
 
-                <!-- Step 2: Tool A -->
+                <!-- Step 2: Legal Check -->
                 <div id="step-card-2" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-slate-600 step-dot"></span>
-                                <span class="font-bold text-slate-200">2. Tool A (READ)</span>
+                                <span class="font-bold text-slate-200">2. Legal Check</span>
                             </div>
                             <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 step-tag">MCP • stdio</span>
                         </div>
-                        <p class="text-[11px] font-mono text-emerald-400/90 font-medium truncate mb-1 step-tool">get_statutory_deadlines</p>
-                        <p class="text-[11px] text-slate-400 leading-snug step-desc">get_statutory_deadlines on tenancy_law_mcp</p>
+                        <p class="text-[11px] font-mono text-emerald-400/90 font-medium truncate mb-1 step-tool">check_india_tenancy_deadlines</p>
+                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Checking Indian tenancy &amp; agreement rules</p>
                     </div>
                     <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
                         <span class="text-slate-500">Status</span>
@@ -155,18 +253,18 @@
                     </div>
                 </div>
 
-                <!-- Step 3: Tool B -->
+                <!-- Step 3: Deduction & Evidence -->
                 <div id="step-card-3" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-slate-600 step-dot"></span>
-                                <span class="font-bold text-slate-200">3. Tool B (ANALYZE)</span>
+                                <span class="font-bold text-slate-200">3. Deductions &amp; Proof</span>
                             </div>
                             <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-950/40 text-teal-400 border border-teal-800/40 step-tag">MCP • stdio</span>
                         </div>
                         <p class="text-[11px] font-mono text-teal-400/90 font-medium truncate mb-1 step-tool">evaluate_wear_and_tear</p>
-                        <p class="text-[11px] text-slate-400 leading-snug step-desc">evaluate_wear_and_tear useful life check</p>
+                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Evaluating deductions &amp; evidence strength</p>
                     </div>
                     <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
                         <span class="text-slate-500">Status</span>
@@ -174,7 +272,7 @@
                     </div>
                 </div>
 
-                <!-- Step 4: Decision & Gating -->
+                <!-- Step 4: Human Approval Gate -->
                 <div id="step-card-4" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -185,7 +283,7 @@
                             <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-950/40 text-amber-400 border border-amber-800/40 step-tag">SAFETY</span>
                         </div>
                         <p class="text-[11px] font-mono text-amber-300 font-medium truncate mb-1 step-tool">ActionManager Gating</p>
-                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Halt execution pending user authorization</p>
+                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Draft prepared; awaiting human approval</p>
                     </div>
                     <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
                         <span class="text-slate-500">Status</span>
@@ -193,24 +291,43 @@
                     </div>
                 </div>
 
-                <!-- Step 5: Tool C Action -->
+                <!-- Step 5: Tool Write Action -->
                 <div id="step-card-5" class="p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 transition-all flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-slate-600 step-dot"></span>
-                                <span class="font-bold text-slate-200">5. Tool C (WRITE)</span>
+                                <span class="font-bold text-slate-200">5. Final Notice</span>
                             </div>
-                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 step-tag">MCP • stdio</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 step-tag">MCP • WRITE</span>
                         </div>
                         <p class="text-[11px] font-mono text-emerald-400/90 font-medium truncate mb-1 step-tool">stage_formal_demand_letter</p>
-                        <p class="text-[11px] text-slate-400 leading-snug step-desc">stage_formal_demand_letter compiled</p>
+                        <p class="text-[11px] text-slate-400 leading-snug step-desc">Generates notice only after approval</p>
                     </div>
                     <div class="mt-2 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
                         <span class="text-slate-500">Status</span>
                         <span class="text-slate-400 font-semibold step-status">IDLE</span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Live MCP Tool Execution Checklist -->
+            <div id="mcp-tool-activity-bar" class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-400">
+                <span class="text-slate-500 uppercase text-[10px] font-bold mr-1">MCP Tool Log:</span>
+                <span id="tool-pill-extract" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">○ extract_case_details</span>
+                <span id="tool-pill-deadlines" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">○ check_india_tenancy_deadlines</span>
+                <span id="tool-pill-wear" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">○ evaluate_wear_and_tear</span>
+                <span id="tool-pill-evidence" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">○ assess_evidence</span>
+                <span id="tool-pill-notice" class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">○ stage_formal_demand_letter</span>
+            </div>
+        </div>
+
+        <!-- Clarification Banner (Shown if location or deposit is missing) -->
+        <div id="clarification-banner" class="hidden bg-amber-950/30 border border-amber-500/50 rounded-2xl p-5 flex items-start gap-3">
+            <span class="text-xl shrink-0">❓</span>
+            <div>
+                <h4 class="font-bold text-amber-300 text-sm">Additional Case Information Required</h4>
+                <p id="clarification-text" class="text-xs text-slate-200 mt-1"></p>
             </div>
         </div>
 
@@ -220,67 +337,86 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
                 <div>
                     <h3 class="font-bold text-white text-base flex items-center gap-2">
-                        <span>Legal Audit Findings & Evidence</span>
-                        <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Verified</span>
+                        <span>Case Dashboard &amp; Legal Audit Findings</span>
+                        <span id="evidence-strength-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/20">Evidence: Pending</span>
                     </h3>
-                    <p class="text-xs text-slate-400">Deterministic synthesis of municipal statute deadlines and depreciation benchmarks.</p>
+                    <p class="text-xs text-slate-400">Analysis grounded in Indian tenancy/contract frameworks, agreement clauses, and submitted evidence.</p>
                 </div>
                 <button type="button" id="open-trace-btn" class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-emerald-400 text-xs font-semibold transition-all flex items-center gap-1.5 shadow-sm hover:border-emerald-500/40">
-                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                    </svg>
                     <span>🔍 View AI Decision Trace</span>
                 </button>
             </div>
 
-            <!-- 3 Stat KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- 4 INR Stat KPI Cards (Section 11) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
-                    <p class="text-xs text-slate-400 font-medium">Unlawfully Withheld Principal</p>
-                    <p id="kpi-principal" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1">$0.00</p>
-                    <p id="kpi-principal-sub" class="text-[11px] text-slate-500 mt-1">100% Ordinary Wear & Tear</p>
+                    <p class="text-xs text-slate-400 font-medium">Security Deposit</p>
+                    <p id="kpi-deposit" class="text-xl sm:text-2xl font-extrabold text-white mt-1">₹0</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Total paid by tenant</p>
                 </div>
 
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
-                    <p class="text-xs text-slate-400 font-medium">Statutory Bad-Faith Damages</p>
-                    <p id="kpi-penalties" class="text-2xl sm:text-3xl font-extrabold text-teal-400 mt-1">$0.00</p>
-                    <p id="kpi-penalties-sub" class="text-[11px] text-slate-500 mt-1">2.0x Statutory Multiplier</p>
+                    <p class="text-xs text-slate-400 font-medium">Returned</p>
+                    <p id="kpi-returned" class="text-xl sm:text-2xl font-extrabold text-teal-400 mt-1">₹0</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Refunded by landlord</p>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg">
+                    <p class="text-xs text-slate-400 font-medium">Withheld</p>
+                    <p id="kpi-withheld" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">₹0</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Total deductions claimed</p>
                 </div>
 
                 <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5 shadow-lg bg-emerald-950/10">
-                    <p class="text-xs text-emerald-400 font-medium">Total Monetary Recovery Claim</p>
-                    <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">$0.00</p>
-                    <p id="kpi-total-sub" class="text-[11px] text-emerald-400/80 mt-1">Eligible for Small Claims Demand</p>
+                    <p class="text-xs text-emerald-400 font-medium">Potentially Disputable</p>
+                    <p id="kpi-disputable" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">₹0</p>
+                    <p id="kpi-disputable-sub" class="text-[11px] text-emerald-400/80 mt-1">Eligible for demand &amp; review</p>
                 </div>
             </div>
 
-            <!-- Statutory Violation Banner -->
-            <div id="deadline-violation-alert" class="bg-rose-950/40 border border-rose-800/60 rounded-2xl p-4 flex items-start gap-3">
-                <div class="p-2 bg-rose-500/10 rounded-xl border border-rose-500/20 text-rose-400 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                    </svg>
+            <!-- Extracted Structured Case Summary & Legal Basis Banner -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Extracted Case Facts Card -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-2.5 text-xs">
+                    <h4 class="font-semibold text-white text-xs uppercase tracking-wider text-slate-400">Extracted Tenancy Facts</h4>
+                    <div class="space-y-1.5 font-mono text-[11px]">
+                        <div class="flex justify-between"><span class="text-slate-500">Country:</span><span class="text-slate-200">India</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">State / UT:</span><span id="fact-state" class="text-emerald-400 font-semibold">—</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">City:</span><span id="fact-city" class="text-slate-200">—</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Move-out Date:</span><span id="fact-moveout" class="text-slate-200">—</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Evidence Strength:</span><span id="fact-evidence" class="text-teal-300 font-semibold">—</span></div>
+                    </div>
                 </div>
-                <div>
-                    <h4 class="text-xs font-bold text-rose-300 uppercase tracking-wider">Statutory Forfeiture Triggered</h4>
-                    <p id="deadline-violation-text" class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                        Notice delivered on Day 26 exceeds the mandatory 21-day deadline under California Civil Code § 1950.5(g)(1). The landlord has forfeited all rights to retain any portion of the deposit.
-                    </p>
+
+                <!-- Legal & Deadline Basis Card (Distinguishing Statutory vs Contractual vs Verification) -->
+                <div id="deadline-banner" class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider">Applicable Legal &amp; Contractual Basis</h4>
+                        <div class="flex items-center gap-2">
+                            <span id="legal-basis-badge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">Requires verification</span>
+                            <span id="legal-confidence-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Confidence: medium</span>
+                        </div>
+                    </div>
+                    <p id="deadline-explanation-text" class="text-xs text-slate-300 leading-relaxed"></p>
+                    <div id="legal-frameworks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
                 </div>
             </div>
 
             <!-- Itemized Deduction Audit Table -->
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-                <h4 class="font-semibold text-white text-sm">Itemized Deduction Legal Audit</h4>
+                <div class="flex items-center justify-between">
+                    <h4 class="font-semibold text-white text-sm">Deduction &amp; Wear-and-Tear Analysis</h4>
+                    <span class="text-[11px] text-slate-400">Uses Indian handover &amp; evidentiary standards</span>
+                </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
                             <tr class="border-b border-slate-800 text-slate-400">
-                                <th class="pb-2.5 font-medium">Item Description</th>
-                                <th class="pb-2.5 font-medium">Billed Amount</th>
-                                <th class="pb-2.5 font-medium">Lawful Charge</th>
-                                <th class="pb-2.5 font-medium">Unlawful Amount</th>
-                                <th class="pb-2.5 font-medium">Statutory Classification</th>
+                                <th class="pb-2.5 font-medium">Deduction</th>
+                                <th class="pb-2.5 font-medium">Claimed (INR)</th>
+                                <th class="pb-2.5 font-medium">Assessment</th>
+                                <th class="pb-2.5 font-medium">Legal Basis</th>
+                                <th class="pb-2.5 font-medium">Status</th>
                             </tr>
                         </thead>
                         <tbody id="audit-table-body" class="divide-y divide-slate-800/60 font-mono text-slate-300">
@@ -289,12 +425,16 @@
                     </table>
                 </div>
 
-                <!-- Decision Summaries Block -->
-                <div class="pt-4 border-t border-slate-800 space-y-2">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Agent Decision Summary:</p>
-                    <ul id="decision-summaries-list" class="space-y-1 text-xs text-slate-300 font-sans list-disc list-inside">
-                        <!-- Populated dynamically -->
-                    </ul>
+                <!-- Evidence Gaps & Decision Summaries -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+                    <div class="space-y-2">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Agent Decision Summary:</p>
+                        <ul id="decision-summaries-list" class="space-y-1 text-xs text-slate-300 font-sans list-disc list-inside"></ul>
+                    </div>
+                    <div class="space-y-2">
+                        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Evidence Gaps &amp; Recommendations:</p>
+                        <ul id="evidence-gaps-list" class="space-y-1 text-xs text-amber-200/90 font-sans list-disc list-inside"></ul>
+                    </div>
                 </div>
             </div>
 
@@ -308,8 +448,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="font-bold text-white text-base">Human Approval Gate: Consequential Action Proposed</h3>
-                            <p class="text-xs text-slate-400">Review the AI proposal and transparency disclosures below before authorizing execution.</p>
+                            <h3 class="font-bold text-white text-base">Action requires approval</h3>
+                            <p class="text-xs text-slate-400">The following demand notice is ready for your review.</p>
                         </div>
                     </div>
 
@@ -328,12 +468,12 @@
                                 <span id="safety-lock-subtitle" class="text-[10px] text-amber-400 font-mono px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30">Gated by ActionManager</span>
                             </div>
                             <p id="safety-lock-desc" class="text-xs text-slate-300 mt-1 leading-relaxed">
-                                AI recommendation ready. Human authorization required before the write tool can execute.
+                                Draft prepared. Human authorization required before generating the final demand notice.
                             </p>
                         </div>
                     </div>
                     <!-- Governance Visual Chain -->
-                    <div class="flex items-center gap-1.5 text-[10px] font-mono shrink-0 bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800">
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono shrink-0 bg-slate-950/80 px-3 py-2 rounded-lg border border-slate-800 flex-wrap">
                         <span class="text-emerald-400 font-semibold">AI RECOMMENDS</span>
                         <span class="text-slate-600 font-bold">→</span>
                         <span class="text-amber-300 font-semibold">HUMAN REVIEWS</span>
@@ -344,7 +484,7 @@
                     </div>
                 </div>
 
-                <!-- 5 Transparency Disclosures Grid -->
+                <!-- Transparency Disclosures Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1">
                         <span class="font-semibold text-emerald-400">1. What the AI wants to do:</span>
@@ -367,31 +507,47 @@
                     </div>
                 </div>
 
-                <!-- Editable Overrides Drawer -->
+                <!-- Editable Indian Parameters Drawer -->
                 <div class="pt-2 border-t border-slate-800/80">
-                    <details class="text-xs group">
-                        <summary class="font-medium text-slate-400 hover:text-slate-200 cursor-pointer flex items-center gap-1.5 select-none">
+                    <details id="notice-overrides-details" class="text-xs group">
+                        <summary class="font-medium text-slate-300 hover:text-emerald-400 cursor-pointer flex items-center gap-1.5 select-none">
                             <svg class="w-4 h-4 transition-transform group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                             </svg>
-                            <span>Customize Notice Parameters (Optional Overrides)</span>
+                            <span>Edit Notice Details (Names, Indian Addresses, Lease Dates, Refund Account)</span>
                         </summary>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2">
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1">Your Name (Tenant):</label>
-                                <input type="text" id="override-tenant-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" value="Jane Doe">
+                                <label class="block text-slate-400 text-[11px] mb-1">Tenant Full Name:</label>
+                                <input type="text" id="override-tenant-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="e.g. Ananya Sharma">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1">Landlord / Entity Name:</label>
-                                <input type="text" id="override-landlord-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" value="Sunset Real Estate LLC">
+                                <label class="block text-slate-400 text-[11px] mb-1">Tenant Correspondence Address:</label>
+                                <input type="text" id="override-tenant-address" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Flat / House No., Street, City, PIN">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1">Rental Address:</label>
-                                <input type="text" id="override-rental-address" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" value="742 Evergreen Terrace, Los Angeles, CA">
+                                <label class="block text-slate-400 text-[11px] mb-1">Landlord / Owner Name:</label>
+                                <input type="text" id="override-landlord-name" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="e.g. Rajesh Nair">
                             </div>
                             <div>
-                                <label class="block text-slate-400 text-[11px] mb-1">Payment Demand Deadline (Days):</label>
-                                <input type="number" id="override-demand-days" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" value="10">
+                                <label class="block text-slate-400 text-[11px] mb-1">Landlord Postal / Email Address:</label>
+                                <input type="text" id="override-landlord-address" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Landlord Address / Email">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1">Rented Property Address:</label>
+                                <input type="text" id="override-property-address" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Flat No., Apartment, Bengaluru, Karnataka, PIN">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1">Lease / Tenancy Dates:</label>
+                                <input type="text" id="override-lease-dates" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="e.g. 01-11-2024 to 01-11-2026">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1">Payment Details for Refund (Optional Bank / UPI):</label>
+                                <input type="text" id="override-payment-details" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" placeholder="Optional UPI ID or Bank A/C & IFSC">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 text-[11px] mb-1">Reasonable Response Period (Days):</label>
+                                <input type="number" id="override-demand-days" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-slate-200 focus:outline-none focus:border-emerald-500" value="14">
                             </div>
                         </div>
                     </details>
@@ -402,42 +558,49 @@
 
                 <!-- Approval Buttons -->
                 <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-3 border-t border-slate-800">
+                    <button type="button" id="edit-details-btn" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs font-semibold transition-colors">
+                        Edit Details
+                    </button>
                     <button type="button" id="reject-action-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-rose-800/80 hover:bg-rose-950/40 text-rose-300 text-xs font-semibold transition-colors">
-                        Decline Action
+                        Reject / Cancel
                     </button>
                     <button type="button" id="approve-action-btn" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 text-xs font-bold transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
-                        <span>Authorize & Execute Action</span>
+                        <span>Approve &amp; Generate</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Section 5: Action Result / Document Display (After Approval) -->
+            <!-- Section 5: Final Document Display, Edit & Export (After Approval) -->
             <div id="result-document-section" class="hidden bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <h4 class="font-bold text-white text-sm">Action Complete: Courtroom-Ready Formal Legal Notice</h4>
+                        <h4 class="font-bold text-white text-sm">Final Demand Notice — Review, Edit &amp; Export</h4>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="copy-doc-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
-                            </svg>
-                            <span id="copy-btn-text">Copy Notice</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="toggle-edit-doc-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors">
+                            ✏️ Edit Notice
                         </button>
-                        <button type="button" id="download-doc-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
-                            <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                            </svg>
-                            <span>Download .txt</span>
+                        <button type="button" id="copy-doc-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+                            <span id="copy-btn-text">Copy</span>
+                        </button>
+                        <button type="button" id="download-pdf-btn" class="text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg transition-colors font-semibold">
+                            Export PDF
+                        </button>
+                        <button type="button" id="download-docx-btn" class="text-xs bg-teal-600/20 hover:bg-teal-600/30 text-teal-300 border border-teal-500/40 px-3 py-1.5 rounded-lg transition-colors font-semibold">
+                            Export DOCX
+                        </button>
+                        <button type="button" id="download-doc-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition-colors">
+                            .txt
                         </button>
                     </div>
                 </div>
 
                 <pre id="formal-letter-pre" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-96 leading-relaxed select-all whitespace-pre-wrap"></pre>
+                <textarea id="formal-letter-editor" rows="16" class="hidden w-full bg-slate-950 border border-emerald-500/50 rounded-xl p-4 text-[11px] font-mono text-slate-200 focus:outline-none leading-relaxed"></textarea>
 
-                <div class="p-3 bg-emerald-950/20 border border-emerald-800/40 rounded-xl text-xs text-emerald-300 flex items-center justify-between">
-                    <span>✓ Document compiled and staged. Ready for certified mail dispatch.</span>
+                <div class="p-3 bg-emerald-950/20 border border-emerald-800/40 rounded-xl text-xs text-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span>✓ Approval received. Demand notice generated for your review and export. Nothing has been sent automatically.</span>
                     <span class="font-mono text-[11px] text-slate-400">formal_notice_mcp: stage_formal_demand_letter</span>
                 </div>
             </div>
@@ -451,7 +614,7 @@
                 </div>
                 <h4 class="font-bold text-white text-sm">Action Cancelled by User</h4>
                 <p class="text-xs text-slate-400 max-w-md mx-auto">
-                    The proposed formal legal demand was declined. No documents have been dispatched or recorded. You retain full control over when and how you proceed.
+                    The proposed formal demand notice was declined. No documents have been generated or dispatched. You retain complete control over how you wish to proceed.
                 </p>
             </div>
         </div>
@@ -467,7 +630,7 @@
                     <span class="text-lg">🔍</span>
                     <div>
                         <h3 class="font-bold text-white text-sm tracking-tight">AI Decision Trace</h3>
-                        <p class="text-[11px] text-slate-400 font-mono">MCP Tool Invocations & Factual Audit Trail</p>
+                        <p class="text-[11px] text-slate-400 font-mono">India MCP Tool Invocations &amp; Audit Trail</p>
                     </div>
                 </div>
                 <button type="button" id="close-trace-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
@@ -477,10 +640,8 @@
                 </button>
             </div>
 
-            <!-- Drawer Content (Structured Audit Trail) -->
-            <div id="trace-content" class="flex-1 overflow-y-auto p-6 space-y-4 font-mono text-xs text-slate-300">
-                <!-- Dynamically populated from existing audit results -->
-            </div>
+            <!-- Drawer Content -->
+            <div id="trace-content" class="flex-1 overflow-y-auto p-6 space-y-4 font-mono text-xs text-slate-300"></div>
 
             <!-- Drawer Footer -->
             <div class="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between text-[11px] text-slate-400 font-mono">
@@ -493,9 +654,14 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        TenantShield &bull; Make MCP Matter &bull; Local-First, Privacy-Preserving Legal Intelligence
+    <!-- Footer with Non-Intrusive Legal Disclaimer (Section 13) -->
+    <footer class="border-t border-slate-800 py-5 px-4 bg-slate-950/80 text-center space-y-2">
+        <p class="text-[11px] text-slate-400 max-w-4xl mx-auto leading-relaxed">
+            TenantShield provides legal information and drafting assistance based on the information provided. It does not constitute legal advice or create an advocate-client relationship. Laws and tenancy rules may vary by state, locality, agreement and circumstances. Verify important legal claims with an appropriately qualified legal professional.
+        </p>
+        <p class="text-[11px] text-slate-500">
+            TenantShield &bull; Make MCP Matter &bull; India-First Privacy-Preserving Tenant Rights Assistant
+        </p>
     </footer>
 
     <!-- Client Script -->

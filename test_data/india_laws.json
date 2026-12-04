@@ -1,0 +1,241 @@
+{
+  "metadata": {
+    "country": "India",
+    "version": "1.0.0",
+    "note": "Authoritative legal basis classifications for Indian residential tenancy & security deposit disputes. Never asserts a single nationwide statutory return deadline."
+  },
+  "central_frameworks": [
+    {
+      "name": "Transfer of Property Act, 1882",
+      "section": "Section 108(B)(m)",
+      "basis_type": "Statutory",
+      "summary": "Under Section 108(B)(m) of the Transfer of Property Act, 1882, a lessee is bound to keep and restore leased property in as good condition as it was at the time possession was taken, subject only to changes caused by reasonable wear and tear or irresistible force."
+    },
+    {
+      "name": "Indian Contract Act, 1872",
+      "section": "Sections 73 & 74",
+      "basis_type": "Statutory",
+      "summary": "Under Sections 73 and 74 of the Indian Contract Act, 1872, compensation claimed for breach or damage must correspond to actual loss proved or reasonable compensation, and cannot be an arbitrary forfeiture or penalty unsupported by evidence."
+    },
+    {
+      "name": "Registration Act, 1908",
+      "section": "Section 17(1)(d)",
+      "basis_type": "Statutory",
+      "summary": "Leases of immovable property from year to year, or for any term exceeding one year, require compulsory registration. Many residential agreements in India are executed as 11-month leave and license or tenancy agreements governed primarily by contract terms and state rules."
+    }
+  ],
+  "states": {
+    "karnataka": {
+      "display_name": "Karnataka",
+      "major_cities": ["bengaluru", "bangalore", "mysuru", "mysore", "mangaluru", "hubballi", "belagavi"],
+      "applicable_legislation": "Karnataka Rent Act, 1999 (subject to statutory applicability thresholds) & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "No single uniform statewide statutory deposit-refund timeline applies across all residential leases in Karnataka; the refund timeline is primarily governed by the rental/lease agreement and general contract law.",
+      "deposit_cap_note": "Standard residential rental practice in Karnataka/Bengaluru often involves agreed deposits; any deduction must be justified by actual damage beyond reasonable wear and tear or unpaid dues under the agreement.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "maharashtra": {
+      "display_name": "Maharashtra",
+      "major_cities": ["mumbai", "pune", "nagpur", "thane", "navi mumbai", "nashik"],
+      "applicable_legislation": "Maharashtra Rent Control Act, 1999 (Sections 24/Leave & License framework where applicable) & Indian Contract Act, 1872",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Residential arrangements in Maharashtra are commonly Leave and License agreements. Refund timelines are typically specified in the registered Leave and License agreement; no single universal statutory day-count overrides contractual terms.",
+      "deposit_cap_note": "Under Leave and License terms, security deposit is ordinarily refundable against handover of peaceful possession, subject to verified arrears or damage beyond normal wear and tear.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "delhi": {
+      "display_name": "Delhi (NCT)",
+      "major_cities": ["delhi", "new delhi", "dwarka", "rohini", "saket"],
+      "applicable_legislation": "Delhi Rent Control Act, 1958 (subject to rent ceiling applicability) & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "For tenancies above statutory rent thresholds governed by contract and Transfer of Property Act, 1882, deposit return timing depends on the lease agreement and timely handover.",
+      "deposit_cap_note": "Deductions are generally constrained to unpaid rent/utilities and proven damage beyond reasonable wear and tear.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "tamil nadu": {
+      "display_name": "Tamil Nadu",
+      "major_cities": ["chennai", "coimbatore", "madurai", "trichy", "salem"],
+      "applicable_legislation": "Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017 (TNRRRLT Act)",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "TNRRRLT Act, 2017 requires written registration of tenancy agreements and addresses security deposit caps (e.g., Section 11 limits advance/security deposit in covered residential tenancies). Exact refund timing after vacation is governed by the tenancy agreement and handover terms unless specified under Rent Authority orders.",
+      "deposit_cap_note": "Section 11 of TNRRRLT Act, 2017 caps security deposit at not more than three months' rent for residential premises (verification of agreement registration recommended).",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "telangana": {
+      "display_name": "Telangana",
+      "major_cities": ["hyderabad", "secunderabad", "warangal"],
+      "applicable_legislation": "Telangana Buildings (Lease, Rent and Eviction) Control Act, 1960 & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Deposit refund timing in Telangana is primarily determined by the executed rental agreement and Transfer of Property Act principles.",
+      "deposit_cap_note": "Deductions require reasonable itemization beyond ordinary residential wear and tear.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "kerala": {
+      "display_name": "Kerala",
+      "major_cities": ["kochi", "cochin", "thiruvananthapuram", "kozhikode", "thrissur"],
+      "applicable_legislation": "Kerala Buildings (Lease and Rent Control) Act, 1965 & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "No uniform statewide day-count deadline is established for all tenancies; review the executed lease agreement and local rent control applicability.",
+      "deposit_cap_note": "Unexplained deductions for normal wear and tear may be challenged under contract and property law principles.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "andhra pradesh": {
+      "display_name": "Andhra Pradesh",
+      "major_cities": ["visakhapatnam", "vijayawada", "guntur", "tirupati"],
+      "applicable_legislation": "Andhra Pradesh Residential and Non-Residential Premises Tenancy Act, 2017 (where notified) & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Security deposit refund timing generally follows the registered tenancy agreement upon surrender of possession.",
+      "deposit_cap_note": "Review tenancy agreement for advance/deposit limits and deduction clauses.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "gujarat": {
+      "display_name": "Gujarat",
+      "major_cities": ["ahmedabad", "surat", "vadodara", "rajkot", "gandhinagar"],
+      "applicable_legislation": "Gujarat Rents, Hotel and Lodging House Rates Control Act & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Refund timing depends primarily on the written lease or leave-and-license agreement.",
+      "deposit_cap_note": "Deductions should correspond to actual damages beyond normal wear and tear.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "rajasthan": {
+      "display_name": "Rajasthan",
+      "major_cities": ["jaipur", "udaipur", "jodhpur", "kota"],
+      "applicable_legislation": "Rajasthan Rent Control Act, 2001 & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Deposit refund timing is governed by the executed rental agreement and Transfer of Property Act, 1882.",
+      "deposit_cap_note": "Deductions for routine repainting/wear are generally disputable unless specifically and reasonably agreed or caused by damage.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "west bengal": {
+      "display_name": "West Bengal",
+      "major_cities": ["kolkata", "howrah", "siliguri", "durgapur"],
+      "applicable_legislation": "West Bengal Premises Tenancy Act, 1997 & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Deposit return terms are governed by the lease agreement upon vacant handover.",
+      "deposit_cap_note": "Claims for deductions require factual support under Indian Contract Act principles.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "uttar pradesh": {
+      "display_name": "Uttar Pradesh",
+      "major_cities": ["noida", "greater noida", "ghaziabad", "lucknow", "kanpur", "agra"],
+      "applicable_legislation": "Uttar Pradesh Regulation of Urban Premises Tenancy Act, 2021",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Under UP Urban Premises Tenancy Act, 2021 (Section 11), security deposit for residential premises is capped at two months' rent, and refund at tenancy end is addressed subject to arrears/verified deductions per agreement terms.",
+      "deposit_cap_note": "UP Tenancy Act, 2021 addresses written agreements, deposit caps (two months' rent for residential premises), and Rent Authority jurisdiction (verify applicability to your agreement).",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    },
+    "haryana": {
+      "display_name": "Haryana",
+      "major_cities": ["gurugram", "gurgaon", "faridabad", "chandigarh", "panchkula"],
+      "applicable_legislation": "Haryana Urban (Control of Rent and Eviction) Act, 1973 & Transfer of Property Act, 1882",
+      "statutory_return_deadline_days": null,
+      "statutory_deadline_note": "Deposit return period depends primarily on the rental agreement and handover terms.",
+      "deposit_cap_note": "Arbitrary deductions without repair invoices or damage proof may be disputed under contract principles.",
+      "confidence": "medium",
+      "requires_agreement_review": true
+    }
+  },
+  "city_to_state": {
+    "bengaluru": "karnataka",
+    "bangalore": "karnataka",
+    "mysuru": "karnataka",
+    "mysore": "karnataka",
+    "mangaluru": "karnataka",
+    "mumbai": "maharashtra",
+    "pune": "maharashtra",
+    "thane": "maharashtra",
+    "navi mumbai": "maharashtra",
+    "nagpur": "maharashtra",
+    "delhi": "delhi",
+    "new delhi": "delhi",
+    "chennai": "tamil nadu",
+    "coimbatore": "tamil nadu",
+    "madurai": "tamil nadu",
+    "hyderabad": "telangana",
+    "secunderabad": "telangana",
+    "kochi": "kerala",
+    "cochin": "kerala",
+    "thiruvananthapuram": "kerala",
+    "visakhapatnam": "andhra pradesh",
+    "vijayawada": "andhra pradesh",
+    "ahmedabad": "gujarat",
+    "surat": "gujarat",
+    "vadodara": "gujarat",
+    "jaipur": "rajasthan",
+    "udaipur": "rajasthan",
+    "kolkata": "west bengal",
+    "noida": "uttar pradesh",
+    "greater noida": "uttar pradesh",
+    "ghaziabad": "uttar pradesh",
+    "lucknow": "uttar pradesh",
+    "gurugram": "haryana",
+    "gurgaon": "haryana",
+    "faridabad": "haryana"
+  },
+  "wear_and_tear_benchmarks": {
+    "painting": {
+      "canonical_category": "Painting",
+      "keywords": ["paint", "painting", "whitewash", "wall", "walls", "scuff", "scuffs", "repaint", "distemper", "emulsion"],
+      "typical_wear_factors": "Minor scuff marks, nail/picture hooks, natural fading, and hairline plaster wear over residential occupancy are generally treated as ordinary wear and tear under Transfer of Property Act s.108(B)(m), unless a specific, valid painting clause exists in the agreement or tenant caused abnormal wall damage/staining.",
+      "evidence_required": [
+        "Rental agreement (check for explicit painting deduction clause)",
+        "Move-in and move-out photographs of walls",
+        "Itemized painter invoice / vendor receipt from landlord"
+      ]
+    },
+    "cleaning": {
+      "canonical_category": "Cleaning",
+      "keywords": ["clean", "cleaning", "deep clean", "maid", "housekeeping", "sanitation", "sweeping", "turnover"],
+      "typical_wear_factors": "Routine turnover cleaning or general dust accumulation is ordinarily considered normal occupancy turnover unless the premises were left in an unusually unhygienic condition or the agreement specifies professional cleaning.",
+      "evidence_required": [
+        "Move-out handover photos / videos showing broom-clean condition",
+        "Rental agreement handover condition clause",
+        "Third-party cleaning invoice if deduction is claimed"
+      ]
+    },
+    "cupboard_or_furniture": {
+      "canonical_category": "Damaged cupboard / woodwork",
+      "keywords": ["cupboard", "wardrobe", "cabinet", "shelf", "door", "hinge", "furniture", "woodwork", "fixture", "damaged", "broken"],
+      "typical_wear_factors": "Physical breakage (e.g., cracked doors, broken panels, missing parts) may constitute potentially chargeable damage if it exceeds ordinary hinge loosening or age-related deterioration. Chargeable amount should reflect depreciated repair/replacement cost rather than brand-new upgrade.",
+      "evidence_required": [
+        "Move-in inspection report or photos proving prior condition",
+        "Move-out photos showing extent of damage",
+        "Actual carpenter/repair quote or receipt (Indian Contract Act s.73/74)"
+      ]
+    },
+    "plumbing_or_electrical": {
+      "canonical_category": "Plumbing / Electrical fixtures",
+      "keywords": ["tap", "faucet", "pipe", "leak", "geyser", "fan", "switch", "light", "plumbing", "electrical", "appliances"],
+      "typical_wear_factors": "Internal wear of washers, valves, switches, or ageing electrical/plumbing fixtures is ordinarily landlord maintenance unless caused by tenant misuse or negligence.",
+      "evidence_required": [
+        "Plumber/electrician repair invoice specifying cause",
+        "Prior maintenance chat/messages during tenancy"
+      ]
+    }
+  },
+  "evidence_catalogue": {
+    "Rental agreement": {"weight": 25, "role": "Governs deposit amount, return deadline, notice period, and explicit painting/cleaning clauses."},
+    "Deposit/payment receipt": {"weight": 15, "role": "Establishes exact INR deposit paid by tenant."},
+    "Bank transaction": {"weight": 15, "role": "Provides verifiable financial proof of deposit transfer and partial refund received."},
+    "Move-in photos": {"weight": 15, "role": "Establishes baseline condition of walls, cupboards, and fixtures at handover."},
+    "Move-out photos": {"weight": 15, "role": "Demonstrates property condition upon vacating and counters exaggerated damage claims."},
+    "Videos": {"weight": 10, "role": "Walkthrough video at handover provides continuous visual proof."},
+    "Inspection report": {"weight": 10, "role": "Joint check-in / check-out sign-off recording defects or clean handover."},
+    "Landlord messages": {"weight": 10, "role": "WhatsApp/email acknowledgements, promises to refund, or admission of handover."},
+    "Deduction statement": {"weight": 10, "role": "Shows exact breakup claimed by landlord for auditing."},
+    "Repair invoices": {"weight": 10, "role": "Verifies whether landlord actually incurred claimed repair expenses (required under Contract Act s.73/74)."},
+    "Cleaning invoices": {"weight": 5, "role": "Substantiates actual third-party cleaning charges if claimed."},
+    "Handover records": {"weight": 10, "role": "Key handover confirmation and utility clearance records."}
+  }
+}
